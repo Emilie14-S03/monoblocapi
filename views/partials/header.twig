@@ -1,0 +1,20 @@
+<header>
+	{% if userLogged %}
+        <p>Bonjour {{userLogged.firstName}}</p>
+		<ul>
+
+			<li>
+				<a href="/addworker">Ajout d'un employé</a>
+			</li>
+			<li>
+				<a href="/logout">Déconnexion</a>
+			</li>
+		</ul>
+	{% else %}
+		<ul>
+
+			<li><a href="/login">Connexion</a></li>
+			<li><a href="/subscribe">Inscription</a></li>
+		</ul>
+	{% endif %}
+</header>
