@@ -1,0 +1,80 @@
+{% extends "../layouts/base.twig" %}
+
+{% block main %}
+<main class="dashboard employee-space">
+    <section class="page-heading">
+        <div>
+            <p class="eyebrow">Espace employe</p>
+            <h1>{{ employee.firstName }} {{ employee.lastName }}</h1>
+            <p class="muted">{{ employee.company.businessName }} · {{ employee.email }}</p>
+        </div>
+        {% if employee.avatar %}
+            <img class="profile-avatar" src="/uploads/{{ employee.avatar }}" alt="">
+        {% else %}
+            <span class="profile-avatar avatar-placeholder"></span>
+        {% endif %}
+    </section>
+
+    <section class="form-grid">
+        <article class="panel">
+            <h2>Mes informations</h2>
+            <dl class="details-list">
+                <div>
+                    <dt>Nom</dt>
+                    <dd>{{ employee.lastName }}</dd>
+                </div>
+                <div>
+                    <dt>Prenom</dt>
+                    <dd>{{ employee.firstName }}</dd>
+                </div>
+                <div>
+                    <dt>Poste</dt>
+                    <dd>{% if employee.jobPosition %}{{ employee.jobPosition }}{% else %}Non renseigne{% endif %}</dd>
+                </div>
+                <div>
+                    <dt>Grade</dt>
+                    <dd>{% if employee.jobGrade %}{{ employee.jobGrade }}{% else %}Non renseigne{% endif %}</dd>
+                </div>
+                <div>
+                    <dt>Age</dt>
+                    <dd>{% if employee.age %}{{ employee.age }} ans{% else %}Non renseigne{% endif %}</dd>
+                </div>
+                <div>
+                    <dt>Genre</dt>
+                    <dd>{% if employee.gender %}{{ employee.gender }}{% else %}Non renseigne{% endif %}</dd>
+                </div>
+            </dl>
+            <form action="/employees/me/avatar" method="post" enctype="multipart/form-data">
+                <div>
+                    <label for="avatar">Modifier mon avatar</label>
+                    <input type="file" id="avatar" name="avatar" accept="image/png,image/jpeg,image/webp" required>
+                </div>
+                <button type="submit">Mettre a jour</button>
+            </form>
+        </article>
+
+        <article class="panel">
+            <h2>Mon ordinateur</h2>
+            {% if employee.computer %}
+                <div class="computer-main">
+                    <div>
+                        <span class="status-dot {% if employee.computer.isBroken %}is-danger{% else %}is-ok{% endif %}"></span>
+                        <h3>{{ employee.computer.macAddress }}</h3>
+                    </div>
+                    <img class="qr-code" src="/computers/{{ employee.computer.id }}/qr" alt="QR code ordinateur {{ employee.computer.macAddress }}">
+                </div>
+                {% if employee.computer.isBroken %}
+                    <p class="danger-text">Panne declaree depuis {{ employee.failureDateLabel }}.</p>
+                {% else %}
+                    <p class="muted">Poste operationnel.</p>
+                    <form action="/employee/computer/report-failure" method="post">
+                        <button class="danger" type="submit">Declarer une panne</button>
+                    </form>
+                {% endif %}
+            {% else %}
+                <p class="empty">Aucun ordinateur n'est encore associe a votre compte.</p>
+            {% endif %}
+        </article>
+    </section>
+</main>
+{% endblock %}

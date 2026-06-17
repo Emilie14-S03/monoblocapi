@@ -1,30 +1,42 @@
 {% extends "../layouts/base.twig" %}
 
-
 {% block main %}
-<main>
-    <h1>{{title}}</h1>
-  
-    <section>
+<main class="auth-page">
+    <section class="auth-panel">
+        <div>
+            <p class="eyebrow">Chef d'entreprise</p>
+            <h1>{{ title }}</h1>
+            <p class="muted">Creez l'espace de votre entreprise pour gerer les employes, les ordinateurs et leurs affectations.</p>
+        </div>
+
+        {% if errors %}
+            <div class="alert">
+                {% for error in errors %}
+                    <p>{{ error }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
         <form action="/subscribe" method="post">
             <div>
-                <label for="lastName">Nom</label>
-                <input type="text" id="lastName" name="lastName">
+                <label for="businessName">Raison sociale</label>
+                <input type="text" id="businessName" name="businessName" value="{{ values.businessName }}" required>
             </div>
             <div>
-                <label for="firstName">Prenom</label>
-                <input type="text" id="firstName" name="firstName">
+                <label for="siret">SIRET</label>
+                <input type="text" id="siret" name="siret" value="{{ values.siret }}" inputmode="numeric" minlength="14" maxlength="14" required>
             </div>
             <div>
-                <label for="email">Email</label>
-                <input type="text" id="email" name="email">
+                <label for="directorName">Nom du directeur</label>
+                <input type="text" id="directorName" name="directorName" value="{{ values.directorName }}">
             </div>
             <div>
                 <label for="password">Mot de passe</label>
-                <input type="password" id="password" name="password">
+                <input type="password" id="password" name="password" minlength="6" required>
             </div>
-            <button>Valider</button>
+            <button type="submit">Inscrire l'entreprise</button>
         </form>
+        <p class="form-link">Deja inscrit ? <a href="/login">Se connecter</a></p>
     </section>
 </main>
 {% endblock %}

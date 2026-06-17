@@ -1,0 +1,3 @@
+ALTER TABLE `Employee`
+    ADD COLUMN `jobPosition` VARCHAR(191) NULL,
+    ADD COLUMN `jobGrade` VARCHAR(191) NULL;

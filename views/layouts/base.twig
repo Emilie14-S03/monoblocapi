@@ -3,10 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>{{ title|default("Big Boss") }}</title>
+    <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-    {% include "partials/header.twig" %}
+    {% include "../partials/header.twig" %}
+    {% if flash %}
+        <div class="flash flash-{{ flash.type }}">{{ flash.message }}</div>
+    {% endif %}
     {% block main %}{% endblock %}
+    <script src="/js/employee-form.js" defer></script>
 </body>
 </html>

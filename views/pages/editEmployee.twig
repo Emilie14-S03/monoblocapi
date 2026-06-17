@@ -1,0 +1,81 @@
+{% extends "../layouts/base.twig" %}
+
+{% block main %}
+<main class="edit-page">
+    <section class="panel edit-panel">
+        <div class="section-title">
+            <h1>Modifier {{ employee.firstName }} {{ employee.lastName }}</h1>
+            <p class="muted">Le mot de passe reste inchange si le champ est vide.</p>
+        </div>
+
+        <form action="/employees/{{ employee.id }}/edit" method="post" enctype="multipart/form-data">
+            <div class="two-columns">
+                <div>
+                    <label for="firstName">Prenom</label>
+                    <input type="text" id="firstName" name="firstName" value="{{ employee.firstName }}" required>
+                </div>
+                <div>
+                    <label for="lastName">Nom</label>
+                    <input type="text" id="lastName" name="lastName" value="{{ employee.lastName }}" required>
+                </div>
+            </div>
+            <div>
+                <label for="email">Mail</label>
+                <input type="email" id="email" name="email" value="{{ employee.email }}" required>
+            </div>
+            <div>
+                <label for="password">Nouveau mot de passe</label>
+                <input type="password" id="password" name="password" minlength="6">
+            </div>
+            <div class="two-columns">
+                <div>
+                    <label for="jobPosition">Poste hierarchique</label>
+                    <select id="jobPosition" name="jobPosition" data-grade-select="jobGrade" required>
+                        <option value="">Choisir un poste</option>
+                        {% for job in jobOptions %}
+                            <option value="{{ job.label }}" {% if employee.jobPosition == job.label %}selected{% endif %}>{{ job.label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label for="jobGrade">Grade metier</label>
+                    <select id="jobGrade" name="jobGrade" required>
+                        <option value="">Choisir un grade</option>
+                        {% for job in jobOptions %}
+                            <optgroup label="{{ job.label }}">
+                                {% for grade in job.grades %}
+                                    <option value="{{ grade }}" data-position="{{ job.label }}" {% if employee.jobGrade == grade %}selected{% endif %}>{{ grade }}</option>
+                                {% endfor %}
+                            </optgroup>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="two-columns">
+                <div>
+                    <label for="age">Age</label>
+                    <input type="number" id="age" name="age" min="16" max="100" value="{{ employee.age }}">
+                </div>
+                <div>
+                    <label for="gender">Genre</label>
+                    <select id="gender" name="gender">
+                        <option value="">Non renseigne</option>
+                        <option value="Femme" {% if employee.gender == "Femme" %}selected{% endif %}>Femme</option>
+                        <option value="Homme" {% if employee.gender == "Homme" %}selected{% endif %}>Homme</option>
+                        <option value="Non binaire" {% if employee.gender == "Non binaire" %}selected{% endif %}>Non binaire</option>
+                        <option value="Autre" {% if employee.gender == "Autre" %}selected{% endif %}>Autre</option>
+                    </select>
+                </div>
+            </div>
+            <div>
+                <label for="avatar">Avatar</label>
+                <input type="file" id="avatar" name="avatar" accept="image/png,image/jpeg,image/webp">
+            </div>
+            <div class="actions">
+                <button type="submit">Enregistrer</button>
+                <a class="button secondary" href="/dashboard">Annuler</a>
+            </div>
+        </form>
+    </section>
+</main>
+{% endblock %}

@@ -1,8 +1,29 @@
-model User {
-   id Int @id @default(autoincrement()) 
-   email String @unique
+model Company {
+   id           Int        @id @default(autoincrement())
+   businessName String
+   siret        String     @unique
+   password     String
+   directorName String?
+   employees    Employee[]
+   computers    Computer[]
+   createdAt    DateTime   @default(now())
+   updatedAt    DateTime   @updatedAt
+}
+
+model Employee {
+   id        Int       @id @default(autoincrement())
    firstName String
-   lastName String
-   password String
-   books Book[]
+   lastName  String
+   email     String    @unique
+   password  String
+   age       Int?
+   gender    String?
+   jobPosition String?
+   jobGrade    String?
+   avatar    String?
+   companyId Int
+   company   Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+   computer  Computer?
+   createdAt DateTime  @default(now())
+   updatedAt DateTime  @updatedAt
 }

@@ -1,0 +1,34 @@
+{% extends "../layouts/base.twig" %}
+
+{% block main %}
+<main class="edit-page">
+    <section class="panel edit-panel">
+        <div class="section-title">
+            <h1>Modifier l'ordinateur</h1>
+            <p class="muted">{{ computer.macAddress }}</p>
+        </div>
+
+        <form action="/computers/{{ computer.id }}/edit" method="post">
+            <div>
+                <label for="macAddress">Adresse MAC</label>
+                <input type="text" id="macAddress" name="macAddress" value="{{ computer.macAddress }}" required>
+            </div>
+            <div>
+                <label for="employeeId">Employe affecte</label>
+                <select id="employeeId" name="employeeId">
+                    <option value="">Aucun employe</option>
+                    {% for employee in availableEmployees %}
+                        <option value="{{ employee.id }}" {% if computer.employee and computer.employee.id == employee.id %}selected{% endif %}>
+                            {{ employee.firstName }} {{ employee.lastName }} · {{ employee.email }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="actions">
+                <button type="submit">Enregistrer</button>
+                <a class="button secondary" href="/dashboard">Annuler</a>
+            </div>
+        </form>
+    </section>
+</main>
+{% endblock %}

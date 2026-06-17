@@ -1,23 +1,32 @@
 {% extends "../layouts/base.twig" %}
 
 {% block main %}
+<main class="auth-page">
+    <section class="auth-panel">
+        <div>
+            <p class="eyebrow">Connexion</p>
+            <h1>Bienvenue sur Big Boss</h1>
+            <p class="muted">Connectez-vous avec le SIRET de l'entreprise ou avec le mail d'un employe cree par le chef d'entreprise.</p>
+        </div>
 
-<main>
-    <h1>Login</h1>
-    <section>
-        <p>{{error}}</p>
+        {% if error %}
+            <div class="alert">
+                <p>{{ error }}</p>
+            </div>
+        {% endif %}
+
         <form action="/login" method="post">
             <div>
-                <label for="email">Email</label>
-                <input type="text" id="email" name="email">
+                <label for="identifier">SIRET ou mail</label>
+                <input type="text" id="identifier" name="identifier" value="{{ values.identifier }}" required>
             </div>
             <div>
                 <label for="password">Mot de passe</label>
-                <input type="password" id="password" name="password">
+                <input type="password" id="password" name="password" required>
             </div>
-            <button>Valider</button>
+            <button type="submit">Se connecter</button>
         </form>
+        <p class="form-link">Nouvelle entreprise ? <a href="/subscribe">Creer un compte chef d'entreprise</a></p>
     </section>
 </main>
-
 {% endblock %}

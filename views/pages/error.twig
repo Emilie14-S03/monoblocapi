@@ -1,0 +1,12 @@
+{% extends "../layouts/base.twig" %}
+
+{% block main %}
+<main class="auth-page">
+    <section class="auth-panel">
+        <p class="eyebrow">Erreur</p>
+        <h1>Une action n'a pas pu aboutir</h1>
+        <p class="alert">{{ error }}</p>
+        <a class="button secondary" href="/">Retour</a>
+    </section>
+</main>
+{% endblock %}

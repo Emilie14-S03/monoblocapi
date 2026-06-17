@@ -1,20 +1,22 @@
 <header>
 	{% if userLogged %}
-        <p>Bonjour {{userLogged.firstName}}</p>
-		<ul>
-
-			<li>
-				<a href="/addworker">Ajout d'un employé</a>
-			</li>
-			<li>
-				<a href="/logout">Déconnexion</a>
-			</li>
-		</ul>
+		<a class="brand" href="{% if authRole == 'employee' %}/employee/dashboard{% else %}/dashboard{% endif %}">Big Boss</a>
+        <p>
+			{% if authRole == 'employee' %}
+				{{ userLogged.firstName }} {{ userLogged.lastName }}
+			{% else %}
+				{{ userLogged.businessName }}
+			{% endif %}
+		</p>
+		<nav>
+			<a href="{% if authRole == 'employee' %}/employee/dashboard{% else %}/dashboard{% endif %}">Accueil</a>
+			<a href="/logout">Déconnexion</a>
+		</nav>
 	{% else %}
-		<ul>
-
-			<li><a href="/login">Connexion</a></li>
-			<li><a href="/subscribe">Inscription</a></li>
-		</ul>
+		<a class="brand" href="/login">Big Boss</a>
+		<nav>
+			<a href="/login">Connexion</a>
+			<a href="/subscribe">Inscription</a>
+		</nav>
 	{% endif %}
 </header>

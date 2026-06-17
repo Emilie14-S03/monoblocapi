@@ -1,5 +1,5 @@
 .env
 node_modules
 /generated/prisma
-
-/generated/prisma
+public/uploads/*
+!public/uploads/.gitkeep

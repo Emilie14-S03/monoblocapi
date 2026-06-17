@@ -1,27 +1,239 @@
 {% extends "../layouts/base.twig" %}
 
 {% block main %}
+<main class="dashboard">
+    <section class="page-heading">
+        <div>
+            <p class="eyebrow">Accueil entreprise</p>
+            <h1>{{ company.businessName }}</h1>
+            <p class="muted">SIRET {{ company.siret }}{% if company.directorName %} · Direction {{ company.directorName }}{% endif %}</p>
+        </div>
+        <div class="metrics">
+            <span><strong>{{ company.employees|length }}</strong> employes</span>
+            <span><strong>{{ company.computers|length }}</strong> ordinateurs</span>
+        </div>
+    </section>
 
-	<h1>Dashboard</h1>
-	<section>
-		{% if user.books|length > 0 %}
-            {% for book in user.books %}
-                <article>
-                    <h2>Titre: {{book.title}}</h2>
-                    <p>Auteur: {{book.author}}</p>
+    <section class="form-grid">
+        <article class="panel">
+            <h2>Creer un employe</h2>
+            <form action="/employees" method="post" enctype="multipart/form-data">
+                <div class="two-columns">
                     <div>
-                        <a href="/editbook/{{book.id}}">Modifier</a>
-                        <a href="/deletebook/{{book.id}}">Supprimer</a>
+                        <label for="firstName">Prenom</label>
+                        <input type="text" id="firstName" name="firstName" required>
                     </div>
-                </article>
-            {% endfor %}
+                    <div>
+                        <label for="lastName">Nom</label>
+                        <input type="text" id="lastName" name="lastName" required>
+                    </div>
+                </div>
+                <div>
+                    <label for="email">Mail</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+                <div>
+                    <label for="employeePassword">Mot de passe</label>
+                    <input type="password" id="employeePassword" name="password" minlength="6" required>
+                </div>
+                <div class="two-columns">
+                    <div>
+                        <label for="jobPosition">Poste hierarchique</label>
+                        <select id="jobPosition" name="jobPosition" data-grade-select="jobGrade" required>
+                            <option value="">Choisir un poste</option>
+                            {% for job in jobOptions %}
+                                <option value="{{ job.label }}">{{ job.label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label for="jobGrade">Grade metier</label>
+                        <select id="jobGrade" name="jobGrade" required>
+                            <option value="">Choisir un grade</option>
+                            {% for job in jobOptions %}
+                                <optgroup label="{{ job.label }}">
+                                    {% for grade in job.grades %}
+                                        <option value="{{ grade }}" data-position="{{ job.label }}">{{ grade }}</option>
+                                    {% endfor %}
+                                </optgroup>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="two-columns">
+                    <div>
+                        <label for="age">Age</label>
+                        <input type="number" id="age" name="age" min="16" max="100">
+                    </div>
+                    <div>
+                        <label for="gender">Genre</label>
+                        <select id="gender" name="gender">
+                            <option value="">Non renseigne</option>
+                            <option value="Femme">Femme</option>
+                            <option value="Homme">Homme</option>
+                            <option value="Non binaire">Non binaire</option>
+                            <option value="Autre">Autre</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label for="avatar">Avatar</label>
+                    <input type="file" id="avatar" name="avatar" accept="image/png,image/jpeg,image/webp">
+                </div>
+                <button type="submit">Ajouter l'employe</button>
+            </form>
+        </article>
 
-		{% else %}
-				<p>Aucun livre dispo</p>
-		{% endif %}
-	</section>
+        <article class="panel">
+            <h2>Creer un ordinateur</h2>
+            <form action="/computers" method="post">
+                <div>
+                    <label for="macAddress">Adresse MAC</label>
+                    <input type="text" id="macAddress" name="macAddress" placeholder="AA:BB:CC:DD:EE:FF" required>
+                </div>
+                <div>
+                    <label for="employeeId">Employe disponible</label>
+                    <select id="employeeId" name="employeeId">
+                        <option value="">Aucun employe</option>
+                        {% for employee in availableEmployees %}
+                            <option value="{{ employee.id }}">{{ employee.firstName }} {{ employee.lastName }} · {{ employee.email }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <button type="submit">Ajouter l'ordinateur</button>
+            </form>
+            <p class="hint">La liste d'affectation affiche uniquement les employes sans poste.</p>
+        </article>
+    </section>
 
+    <section class="data-section">
+        <div class="section-title">
+            <h2>Employes</h2>
+            <p class="muted">Comptes utilisateurs et postes associes.</p>
+        </div>
+
+        {% if company.employees|length > 0 %}
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Employe</th>
+                            <th>Mail</th>
+                            <th>Poste</th>
+                            <th>Details</th>
+                            <th>Ordinateur</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for employee in company.employees %}
+                            <tr>
+                                <td>
+                                    <div class="person">
+                                        {% if employee.avatar %}
+                                            <img src="/uploads/{{ employee.avatar }}" alt="">
+                                        {% else %}
+                                            <span class="avatar-placeholder"></span>
+                                        {% endif %}
+                                        <span>{{ employee.firstName }} {{ employee.lastName }}</span>
+                                    </div>
+                                </td>
+                                <td>{{ employee.email }}</td>
+                                <td>
+                                    {% if employee.jobPosition and employee.jobGrade %}
+                                        {{ employee.jobPosition }}<br>
+                                        <span class="muted">{{ employee.jobGrade }}</span>
+                                    {% else %}
+                                        <span class="muted">Non renseigne</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if employee.age %}{{ employee.age }} ans{% else %}Age non renseigne{% endif %}
+                                    {% if employee.gender %} · {{ employee.gender }}{% endif %}
+                                </td>
+                                <td>
+                                    {% if employee.computer %}
+                                        {{ employee.computer.macAddress }}
+                                    {% else %}
+                                        <span class="muted">Non assigne</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="actions">
+                                        <a class="button secondary" href="/employees/{{ employee.id }}/edit">Modifier</a>
+                                        <form action="/employees/{{ employee.id }}/delete" method="post">
+                                            <button class="danger" type="submit">Supprimer</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="empty">Aucun employe cree pour le moment.</p>
+        {% endif %}
+    </section>
+
+    <section class="data-section">
+        <div class="section-title">
+            <h2>Ordinateurs</h2>
+            <p class="muted">Affectations, etat du parc et QR codes materiel.</p>
+        </div>
+
+        {% if company.computers|length > 0 %}
+            <div class="computer-grid">
+                {% for computer in company.computers %}
+                    <article class="computer-card">
+                        <div class="computer-main">
+                            <div>
+                                <span class="status-dot {% if computer.isBroken %}is-danger{% else %}is-ok{% endif %}"></span>
+                                <h3>{{ computer.macAddress }}</h3>
+                            </div>
+                            <img class="qr-code" src="/computers/{{ computer.id }}/qr" alt="QR code ordinateur {{ computer.macAddress }}">
+                        </div>
+
+                        <dl>
+                            <div>
+                                <dt>Employe</dt>
+                                <dd>
+                                    {% if computer.employee %}
+                                        {{ computer.employee.firstName }} {{ computer.employee.lastName }}
+                                    {% else %}
+                                        Non assigne
+                                    {% endif %}
+                                </dd>
+                            </div>
+                            <div>
+                                <dt>Etat</dt>
+                                <dd>
+                                    {% if computer.isBroken %}
+                                        <span class="danger-text">En panne depuis {{ computer.failureDateLabel }}</span>
+                                    {% else %}
+                                        Operationnel
+                                    {% endif %}
+                                </dd>
+                            </div>
+                        </dl>
+
+                        <div class="actions">
+                            <a class="button secondary" href="/computers/{{ computer.id }}/edit">Modifier</a>
+                            {% if computer.isBroken %}
+                                <form action="/computers/{{ computer.id }}/repair" method="post">
+                                    <button type="submit">Marquer repare</button>
+                                </form>
+                            {% endif %}
+                            <form action="/computers/{{ computer.id }}/delete" method="post">
+                                <button class="danger" type="submit">Supprimer</button>
+                            </form>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="empty">Aucun ordinateur cree pour le moment.</p>
+        {% endif %}
+    </section>
+</main>
 {% endblock %}
-
-{# si on a des livre on les affiche #}
-{# sinon on affiche pas de livre dispo #}
